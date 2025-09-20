@@ -108,6 +108,51 @@ async function getClosures() {
   return res.data;
 }
 
+// Fetch incidents from FL511
+async function getIncidents() {
+  const client = createHttpClient();
+  const token = await getVerificationToken(client);
+  const res = await client.get("/map/mapIcons/Incidents", {
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "__RequestVerificationToken": token,
+      Referer: "https://fl511.com/",
+      Accept: "application/json, text/javascript, */*; q=0.01",
+    },
+  });
+  return res.data;
+}
+
+// Fetch construction from FL511
+async function getConstruction() {
+  const client = createHttpClient();
+  const token = await getVerificationToken(client);
+  const res = await client.get("/map/mapIcons/Construction", {
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "__RequestVerificationToken": token,
+      Referer: "https://fl511.com/",
+      Accept: "application/json, text/javascript, */*; q=0.01",
+    },
+  });
+  return res.data;
+}
+
+// Fetch weather events from FL511
+async function getWeatherEvents() {
+  const client = createHttpClient();
+  const token = await getVerificationToken(client);
+  const res = await client.get("/map/mapIcons/WeatherEvents", {
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "__RequestVerificationToken": token,
+      Referer: "https://fl511.com/",
+      Accept: "application/json, text/javascript, */*; q=0.01",
+    },
+  });
+  return res.data;
+}
+
 app.post("/route", async (req: Request, res: Response) => {
   try {
     const { from, to, fromLat, fromLon, toLat, toLon } = req.body as {
@@ -147,6 +192,45 @@ app.get("/closures", async (_req: Request, res: Response) => {
     return res
       .status(500)
       .json({ error: err?.message || "Failed to fetch closures" });
+  }
+});
+
+// New endpoint to expose incidents
+app.get("/incidents", async (_req: Request, res: Response) => {
+  try {
+    const data = await getIncidents();
+    return res.json(data);
+  } catch (err: any) {
+    console.error(err);
+    return res
+      .status(500)
+      .json({ error: err?.message || "Failed to fetch incidents" });
+  }
+});
+
+// New endpoint to expose construction
+app.get("/construction", async (_req: Request, res: Response) => {
+  try {
+    const data = await getConstruction();
+    return res.json(data);
+  } catch (err: any) {
+    console.error(err);
+    return res
+      .status(500)
+      .json({ error: err?.message || "Failed to fetch construction" });
+  }
+});
+
+// New endpoint to expose weather events
+app.get("/weather-events", async (_req: Request, res: Response) => {
+  try {
+    const data = await getWeatherEvents();
+    return res.json(data);
+  } catch (err: any) {
+    console.error(err);
+    return res
+      .status(500)
+      .json({ error: err?.message || "Failed to fetch weather events" });
   }
 });
 
